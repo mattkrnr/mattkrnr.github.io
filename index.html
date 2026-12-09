@@ -100,14 +100,21 @@
     }
     .head-btns { display: flex; gap: 8px; }
     .refresh[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    /* Category sections */
+    .section + .section { margin-top: 28px; }
+    .section h2 {
+      font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .compact .section + .section { margin-top: 20px; }
     /* Compact: icon + name only, more tiles per row */
-    .grid.compact { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (min-width: 560px) { .grid.compact { grid-template-columns: repeat(5, 1fr); } }
-    .grid.compact .card { justify-content: center; align-items: center; text-align: center; padding: 10px 8px; gap: 8px; }
-    .grid.compact .icon { margin-bottom: 0; font-size: 2rem; }
-    .grid.compact .name { font-size: 0.82rem; }
-    .grid.compact .desc { display: none; }
-    .grid.compact .tag { top: 6px; right: 6px; font-size: 0.55rem; padding: 1px 5px; }
+    .compact .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 560px) { .compact .grid { grid-template-columns: repeat(5, 1fr); } }
+    .compact .card { justify-content: center; align-items: center; text-align: center; padding: 10px 8px; gap: 8px; }
+    .compact .icon { margin-bottom: 0; font-size: 2rem; }
+    .compact .name { font-size: 0.82rem; }
+    .compact .desc { display: none; }
+    .compact .tag { top: 6px; right: 6px; font-size: 0.55rem; padding: 1px 5px; }
     .soon { opacity: 0.6; cursor: default; }
   </style>
 </head>
@@ -122,26 +129,38 @@
       </div>
     </div>
     <p class="sub">Little things I've built.</p>
-    <div class="grid" id="apps"></div>
+    <div id="apps"></div>
   </main>
 
   <script>
-    // Add new apps here. Leave url empty for "coming soon".
+    // Sections, in the order they appear on the page.
+    const categories = [
+      { id: "home", label: "🏠 Home & Life" },
+      { id: "fitness", label: "💪 Health & Fitness" },
+      { id: "learning", label: "📚 Learning" },
+      { id: "fun", label: "🎉 Friends & Fun" },
+    ];
+
+    // Add new apps here, with a category id from the list above. Leave url empty for "coming soon".
     // Add "from=home" to each url so the app shows a back arrow to this page.
     const apps = [
-      { name: "Wheel of Whimsy", icon: "🎡", desc: "Spin the wheel to pick a date idea.", url: "/dates/?list=matt&from=home" },
-      { name: "Budget", icon: "💸", desc: "Bank CSVs sorted into categories, compared to the plan.", url: "/budget/?from=home" },
-      { name: "Splits", icon: "🏃", desc: "Garmin and Fitbod workouts in one place.", url: "/splits/?from=home" },
-      { name: "Journal", icon: "📓", desc: "Daily entries Claude can summarize.", url: "/journal/?from=home" },
-      { name: "Flashcards", icon: "🗂️", desc: "Spaced-repetition decks on anything.", url: "/flashcards/?from=home" },
-      { name: "Job Scraper", icon: "💼", desc: "Saved job searches with filters and alerts.", url: "/job-scraper/?from=home" },
-      { name: "WWG Bot", icon: "☕", desc: "All purpose Discord bot for WWG server and more.", url: "/wwg-bot/?from=home" },
-      { name: "Groceries", icon: "🛒", desc: "Shared recipes that fill one grocery list, sorted by aisle.", url: "/groceries/?from=home" },
-      { name: "Gift Tracker", icon: "🎁", desc: "Gift ideas, orders and live package tracking.", url: "/gift-tracker/?from=home" },
-      { name: "Home Maintenance", icon: "🏠", desc: "House jobs that email you until they're done.", url: "/home-maintenance/?from=home" },
-      { name: "Engineering Lessons", icon: "🚗", desc: "Commute lessons and what's sunk in.", url: "/engineering-lessons/?from=home" },
-      { name: "Craftorio", icon: "⚙️", desc: "Recipes, raw-cost calculator, buses and build progress for the Minecraft factory.", url: "/craftorio/?from=home" },
-      { name: "Weekly Planner", icon: "🗓️", desc: "Plan and shift workouts and side-project time.", url: "" },
+      // Home & Life
+      { cat: "home", name: "Groceries", icon: "🛒", desc: "Shared recipes that fill one grocery list, sorted by aisle.", url: "/groceries/?from=home" },
+      { cat: "home", name: "Home Maintenance", icon: "🏠", desc: "House jobs that email you until they're done.", url: "/home-maintenance/?from=home" },
+      { cat: "home", name: "Budget", icon: "💸", desc: "Bank CSVs sorted into categories, compared to the plan.", url: "/budget/?from=home" },
+      { cat: "home", name: "Journal", icon: "📓", desc: "Daily entries Claude can summarize.", url: "/journal/?from=home" },
+      { cat: "home", name: "Job Scraper", icon: "💼", desc: "Saved job searches with filters and alerts.", url: "/job-scraper/?from=home" },
+      // Health & Fitness
+      { cat: "fitness", name: "Splits", icon: "🏃", desc: "Garmin and Fitbod workouts in one place.", url: "/splits/?from=home" },
+      { cat: "fitness", name: "Weekly Planner", icon: "🗓️", desc: "Plan and shift workouts and side-project time.", url: "" },
+      // Learning
+      { cat: "learning", name: "Engineering Lessons", icon: "🚗", desc: "Commute lessons and what's sunk in.", url: "/engineering-lessons/?from=home" },
+      { cat: "learning", name: "Flashcards", icon: "🗂️", desc: "Spaced-repetition decks on anything.", url: "/flashcards/?from=home" },
+      // Friends & Fun
+      { cat: "fun", name: "Wheel of Whimsy", icon: "🎡", desc: "Spin the wheel to pick a date idea.", url: "/dates/?list=matt&from=home" },
+      { cat: "fun", name: "WWG Bot", icon: "☕", desc: "All purpose Discord bot for WWG server and more.", url: "/wwg-bot/?from=home" },
+      { cat: "fun", name: "Gift Tracker", icon: "🎁", desc: "Gift ideas, orders and live package tracking.", url: "/gift-tracker/?from=home" },
+      { cat: "fun", name: "Craftorio", icon: "⚙️", desc: "Recipes, raw-cost calculator, buses and build progress for the Minecraft factory.", url: "/craftorio/?from=home" },
     ];
 
     // Refresh: reload the page, skipping any cached copy.
@@ -208,7 +227,7 @@
     try { savedCompact = localStorage.getItem("compact") === "1"; } catch (_) {}
     setCompact(savedCompact);
     compactBtn.addEventListener("click", () => setCompact(!grid.classList.contains("compact")));
-    for (const app of apps) {
+    function card(app) {
       const live = Boolean(app.url);
       const el = document.createElement(live ? "a" : "div");
       el.className = "card" + (live ? "" : " soon");
@@ -218,7 +237,24 @@
         <div class="name">${app.name}</div>
         <div class="desc">${app.desc}</div>
         ${live ? "" : '<span class="tag">Soon</span>'}`;
-      grid.appendChild(el);
+      return el;
+    }
+
+    // One section per category; any app with a missing or unknown category lands in "Other".
+    const known = new Set(categories.map((c) => c.id));
+    const sections = [...categories, { id: "other", label: "Other" }];
+    for (const cat of sections) {
+      const items = apps.filter((a) => (known.has(a.cat) ? a.cat : "other") === cat.id);
+      if (!items.length) continue;
+      const section = document.createElement("section");
+      section.className = "section";
+      const h = document.createElement("h2");
+      h.textContent = cat.label;
+      const g = document.createElement("div");
+      g.className = "grid";
+      items.forEach((a) => g.appendChild(card(a)));
+      section.append(h, g);
+      grid.appendChild(section);
     }
   </script>
 </body>
